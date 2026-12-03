@@ -2,7 +2,7 @@
 
 ## 0.1.0 (2026-12-03)
 
-First release, published on PyPI as `mcp-tool-guard` (command `mcp-guard`, import
+First release, published on PyPI as `mcp-call-guard` (command `mcp-guard`, import
 `mcp_guard`).
 
 - `mcp-guard run`: stdio proxy. `mcp-guard serve`: Streamable HTTP proxy (JSON and SSE

@@ -1,6 +1,6 @@
 """Demo: an MCP client talks to notes_server.py through mcp-guard.
 
-    pip install mcp-tool-guard mcp
+    pip install mcp-call-guard mcp
     python examples/guarded_session.py
 
 1. read_note("web-clip") returns a prompt injection; mcp-guard redacts it.

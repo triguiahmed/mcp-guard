@@ -862,7 +862,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mcp-tool-guard"
+name = "mcp-call-guard"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

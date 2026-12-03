@@ -50,10 +50,10 @@ default), and an annotation rule whose annotations are unknown is applied cautio
 ## Install
 
 ```bash
-pip install mcp-tool-guard
+pip install mcp-call-guard
 ```
 
-The package on PyPI is `mcp-tool-guard` (the name `mcp-guard` is too close to an
+The package on PyPI is `mcp-call-guard` (the name `mcp-guard` is too close to an
 existing project there); the command it installs is `mcp-guard` and the import is
 `mcp_guard`.
 
