@@ -50,8 +50,12 @@ default), and an annotation rule whose annotations are unknown is applied cautio
 ## Install
 
 ```bash
-pip install "mcp-guard @ git+https://github.com/triguiahmed/mcp-guard"
+pip install mcp-tool-guard
 ```
+
+The package on PyPI is `mcp-tool-guard` (the name `mcp-guard` is too close to an
+existing project there); the command it installs is `mcp-guard` and the import is
+`mcp_guard`.
 
 Python 3.10+. Runtime dependencies are anyio, httpx, pydantic, PyYAML, Starlette and
 uvicorn. The proxy does not import the MCP SDK: it relays JSON-RPC, so it works with
@@ -242,8 +246,8 @@ Usage errors exit with 2.
 * **No cost limits.** MCP carries no cost signal; rate limits count calls.
 * **It doesn't authenticate HTTP clients.** `serve` listens on localhost by default.
   Put it behind your own authentication before exposing it.
-* **Not built yet:** Postgres storage, interactive Slack buttons, a React dashboard and a
-  PyPI release. See the [changelog](CHANGELOG.md).
+* **Not built yet:** Postgres storage, interactive Slack buttons and a React dashboard.
+  See the [changelog](CHANGELOG.md).
 
 ## How it's tested
 

@@ -2,7 +2,8 @@
 
 ## 0.1.0 (2026-12-03)
 
-First release.
+First release, published on PyPI as `mcp-tool-guard` (command `mcp-guard`, import
+`mcp_guard`).
 
 - `mcp-guard run`: stdio proxy. `mcp-guard serve`: Streamable HTTP proxy (JSON and SSE
   responses). Both work in the handshake (2024-11-05 to 2025-11-25) and stateless
@@ -25,4 +26,4 @@ First release.
 - Interactive Slack approvals (buttons)
 - React dashboard
 - stdio ↔ HTTP bridging
-- PyPI release, demo GIF, docs site
+- Demo GIF, docs site

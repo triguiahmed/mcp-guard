@@ -3,7 +3,7 @@ requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mcp-guard"
+name = "mcp-tool-guard"
 version = "0.1.0"
 description = "Policy, human approval, audit log and prompt-injection screening for MCP tool calls, as a drop-in proxy."
 readme = "README.md"
