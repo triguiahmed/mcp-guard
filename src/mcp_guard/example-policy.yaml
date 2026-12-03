@@ -1,0 +1,57 @@
+# mcp-guard policy. Rules are checked top to bottom; the first one that applies wins.
+# Validate with:  mcp-guard check policy.yaml
+# Try a call:     mcp-guard explain policy.yaml delete_file '{"path": "/tmp/x"}'
+version: 1
+default: allow            # allow | deny | approve, when no rule applies
+hide_denied_tools: true   # tools that are always denied disappear from tools/list
+
+rules:
+  - name: no-shell
+    tools: ["run_shell", "exec_*"]
+    action: deny
+    message: shell access is disabled by policy
+
+  - name: sql-read-only
+    tools: [sql_query, query]
+    when:
+      args:
+        query: {matches: '(?i)\b(insert|update|delete|merge|drop|alter|create|truncate|grant|revoke|copy|call)\b'}
+    action: deny
+    message: only read-only SQL is allowed (use a read-only database role as well)
+
+  - name: sql-reads
+    tools: [sql_query, query]
+    action: allow
+
+  - name: review-deletes
+    tools: ["delete_*", "remove_*", "drop_*"]
+    action: approve
+
+  # Tools that publish no annotations count as destructive: that is the MCP default.
+  # Annotations come from the server; use them to add checks, never to skip them.
+  - name: review-destructive
+    tools: ["*"]
+    when:
+      annotations: {destructiveHint: true, readOnlyHint: false}
+    action: approve
+
+rate_limits:
+  - tools: ["*"]
+    limit: 120/minute
+    per: rule             # one shared budget for all tools
+  - tools: ["send_*"]
+    limit: 10/hour        # each send_* tool gets its own budget
+
+screening:
+  action: redact          # off | flag | redact | block
+  tool_descriptions: true # also screen tool descriptions in tools/list (tool poisoning)
+  extra_patterns: {}      # name: regex, case-insensitive
+
+approval:
+  timeout: 50             # seconds; keep below your client's request timeout
+  listen: 127.0.0.1:8765
+  # webhook: {url: https://hooks.slack.com/services/..., format: slack}
+
+audit:
+  path: mcp-guard-audit.db
+  redact_keys: [password, secret, token, api_key, apikey, authorization]

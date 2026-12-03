@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # weekly: catch upstream breakage (MCP SDK, Starlette, uvicorn ...)
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked --python ${{ matrix.python }}
+      - run: uv run --python ${{ matrix.python }} pytest
+
+  floor:
+    # The proxy runs on the oldest supported dependencies. Unit tests run inside that
+    # environment; the end-to-end tests run real SDK clients and servers (which need newer
+    # libraries) from the locked environment, talking through the floor proxy.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv venv .floor --python 3.10
+      - run: uv pip install --python .floor -e . pytest hypothesis -c ci/floor-constraints.txt
+      - run: .floor/bin/python -m pytest -rs
+      - run: uv sync --locked --python 3.10
+      - run: >-
+          MCP_GUARD_PYTHON="$PWD/.floor/bin/python"
+          uv run --python 3.10 pytest -rs tests/test_e2e_stdio.py tests/test_e2e_http.py
+          tests/test_e2e_modern.py tests/test_stdio_wire.py
+
+  mcp-v1:
+    # Clients and servers built on the 1.x SDK must work through the proxy too.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv venv .mcpv1 --python 3.12
+      - run: uv pip install --python .mcpv1 -e . "mcp<2" pytest hypothesis
+      - run: .mcpv1/bin/python -m pytest -rs
+
+  newest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --upgrade
+      - run: uv run pytest -rs

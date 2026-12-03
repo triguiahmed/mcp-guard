@@ -1,0 +1,9 @@
+default: allow
+rules:
+  - name: review-destructive
+    tools: ["*"]
+    when: {annotations: {destructiveHint: true}}
+    action: approve
+screening: {action: redact}
+approval: {timeout: 30, listen: "127.0.0.1:0"}
+audit: {path: "off"}
